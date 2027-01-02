@@ -48,3 +48,12 @@ export async function createReport(input: CreateReportInput): Promise<ReportRow>
   if (error) throw error;
   return data;
 }
+
+export async function listMyReports(userId:string):Promise<ReportRow[]>{
+ const {data,error}=await requireSupabase().from("reports").select("*").eq("user_id",userId).order("created_at",{ascending:false});
+ if(error) throw error; return data??[];
+}
+export async function updateOwnReportStatus(reportId:string,status:"active"|"resolved"){
+ const {data,error}=await requireSupabase().from("reports").update({status,resolved_at:status==="resolved"?new Date().toISOString():null}).eq("id",reportId).select("*").single();
+ if(error) throw error; return data;
+}
