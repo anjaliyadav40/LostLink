@@ -17,11 +17,10 @@ export function AdminPanel({onNotice}:{onNotice:(message:string)=>void}){
   try{
    const [r,c]=await Promise.all([listAdminReports("all"),listAdminClaims()]);
    setReports(r);setClaims(c);
-   const pendingReports=r.filter(x=>x.status==="pending");
-   const pendingClaims=c.filter(x=>x.status==="pending");
+   const claimReportIds=[...new Set(c.filter(x=>x.status==="pending").map(x=>x.report_id))];
    const pairs=await Promise.all([
-    ...pendingReports.map(async x=>[x.id,await getReportContact(x.id)] as const),
-    ...pendingClaims.map(async x=>[x.id,await getClaimContact(x.id)] as const)
+    ...claimReportIds.map(async id=>[id,await getReportContact(id)] as const),
+    ...c.filter(x=>x.status==="pending").map(async x=>[x.id,await getClaimContact(x.id)] as const)
    ]);
    setContacts(Object.fromEntries(pairs.filter((x):x is readonly [string,ContactRow]=>Boolean(x[1])).map(([id,contact])=>[id,contact!])));
   }catch(error){onNotice(error instanceof Error?error.message:"Could not load moderation queue.");}
