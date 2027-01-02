@@ -173,3 +173,57 @@ using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.rol
 create policy "Admins view all notifications"
 on public.notifications for select to authenticated
 using (exists (select 1 from public.profiles p where p.id = auth.uid() and p.role = 'admin'));
+
+-- Replace profile-subquery admin checks with a SECURITY DEFINER helper to
+-- avoid recursive Row Level Security evaluation on the profiles table.
+create or replace function public.is_current_user_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'admin'
+  );
+$$;
+
+revoke all on function public.is_current_user_admin() from public;
+grant execute on function public.is_current_user_admin() to authenticated;
+
+drop policy if exists "Admins manage reports" on public.reports;
+create policy "Admins manage reports"
+on public.reports for all to authenticated
+using (public.is_current_user_admin())
+with check (public.is_current_user_admin());
+
+drop policy if exists "Admins manage claims" on public.claims;
+create policy "Admins manage claims"
+on public.claims for all to authenticated
+using (public.is_current_user_admin())
+with check (public.is_current_user_admin());
+
+-- Authenticated users already have the base profile-read policy. Avoid adding
+-- a second profile policy that queries profiles and recursively invokes RLS.
+drop policy if exists "Admins view all profiles" on public.profiles;
+
+drop policy if exists "Admins view all notifications" on public.notifications;
+create policy "Admins view all notifications"
+on public.notifications for select to authenticated
+using (public.is_current_user_admin());
+
+-- Reject role changes made in an authenticated user session. Trusted SQL
+-- editor/service-role operations can still assign the first administrator.
+create or replace function public.prevent_profile_role_escalation()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if new.role is distinct from old.role and auth.uid() is not null then
+    raise exception 'Profile role cannot be changed by an authenticated user';
+  end if;
+  return new;
+end;
+$$;
