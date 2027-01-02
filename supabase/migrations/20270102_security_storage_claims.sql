@@ -227,3 +227,18 @@ begin
   return new;
 end;
 $$;
+
+-- Only found-item reports represent items that can be claimed by an owner.
+drop policy if exists "Authenticated users claim active reports not their own" on public.claims;
+create policy "Authenticated users claim active found reports not their own"
+on public.claims for insert to authenticated
+with check (
+  claimant_id = auth.uid()
+  and exists (
+    select 1 from public.reports r
+    where r.id = report_id
+      and r.kind = 'found'
+      and r.status = 'active'
+      and r.user_id <> auth.uid()
+  )
+);
