@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Bell, Check, Clock3, LoaderCircle, ShieldCheck, X } from "lucide-react";
+import { Bell, Check, Clock3, LoaderCircle, X } from "lucide-react";
 import { listMyReports } from "./lib/reportService";
 import { listMyClaims, listClaimsForMyReports, reviewClaim, withdrawClaim } from "./lib/claimService";
 import { listNotifications, markAllNotificationsRead } from "./lib/notificationService";
