@@ -1,38 +1,42 @@
-# LostLink Supabase setup
+# LostLink setup
 
-This guide connects the app to a real Supabase project. Until these steps are complete, signup, login, reports, claims and notifications remain unavailable. The app intentionally does not show demo listings.
+LostLink's student-facing experience works without student accounts. Supabase is still required for live reports, claims and moderation. The only sign-in is for administrators.
 
 ## 1. Create a Supabase project
 
 1. Open https://supabase.com/dashboard and create a project.
-2. Wait for the database to finish provisioning.
-3. Open Project Settings → API (or the API Keys section).
-4. Copy the Project URL and the publishable/anon key. Never use or expose the service-role key in the browser.
+2. Wait for provisioning to finish.
+3. Open Project Settings → API.
+4. Copy the Project URL and the publishable/anon key. Never place the service-role key in the browser or commit it to GitHub.
 
-## 2. Add local environment variables
+## 2. Configure the local app
 
-In the LostLink project root, create a file named `.env.local`:
+Create `.env.local` in the project root:
 
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 VITE_SUPABASE_ANON_KEY=YOUR_PUBLISHABLE_OR_ANON_KEY
 ```
 
-Replace both placeholder values with your project's values. Do not commit `.env.local` to GitHub. Restart Vite after changing environment variables.
+Replace the placeholders and restart Vite after changing environment variables. Do not commit `.env.local`.
 
 ## 3. Create the database
 
-1. In Supabase, open SQL Editor.
-2. Open this repository's `supabase/schema.sql`.
-3. Paste the complete SQL into the editor and run it once.
-4. Then open `supabase/migrations/20270102_security_storage_claims.sql`.
-5. Paste and run that migration once.
+In Supabase → SQL Editor, run these files in this exact order:
 
-The migration creates the private `item-photos` storage bucket and policies. Do not make this bucket public.
+1. `supabase/schema.sql`
+2. `supabase/migrations/20270102_security_storage_claims.sql`
+3. `supabase/migrations/20270102_public_no_login.sql`
 
-## 4. Assign the first administrator
+The second migration creates the private item-photo bucket and the admin security functions. The third migration enables public no-account report and claim submissions, makes the contact details private, and adds admin moderation for claims. The current public forms do not upload item photos.
 
-After signing up with your intended admin email, find that user's profile in SQL Editor and run the following query after replacing the email:
+## 4. Create the administrator account
+
+Student registration is not part of the public website. Create the administrator account directly in Supabase:
+
+1. Open Authentication → Users in the Supabase dashboard.
+2. Add a user with the administrator's email and a strong password.
+3. In SQL Editor, run this query after replacing the email:
 
 ```sql
 update public.profiles
@@ -43,31 +47,33 @@ where id = (
 );
 ```
 
-Only run this from the trusted Supabase SQL Editor. Do not add admin-role selection to the public signup form.
+This is a trusted SQL-editor operation. Never expose the service-role key or add public admin registration.
 
-## 5. Run the app
+## 5. Run the website
 
 ```powershell
 npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite. Use a real test account to verify signup, login, report submission, admin review, claim submission and notifications.
+Open the local URL printed by Vite.
 
-## Current workflow notes
+## How the no-login workflow works
 
-- New reports are created with `pending` status. An administrator must approve them before they appear in the public finder.
-- Only active found-item reports can receive ownership claims.
-- Claims are private to the claimant and report owner.
-- The owner reviews claims through the secure `review_claim` database function.
-- Administrators get an Admin panel link after login. They can review pending reports, approve and publish them, or reject them through the secure `review_report` database function.
-- Only the administrator account assigned in Step 4 can access moderation. The browser UI check is for navigation only; database functions and Row Level Security enforce authorization.
-- Item photos are stored in a private bucket. Signed URLs are used for permitted reads.
-- Never share the service-role key, database password, or a user's private claim details.
+- Anyone can browse active, approved reports.
+- Anyone can submit a lost-item or found-item report without creating an account.
+- Every submission must include at least one contact method: email or mobile number.
+- New reports remain pending until an administrator approves them.
+- Anyone can submit an ownership claim on an active found-item report without logging in.
+- Report and claimant contact details are stored in separate private tables. They are not included in public report queries and are only retrievable by an administrator.
+- Administrators can review reports and claims in the Admin panel. Claim approval marks the found-item report resolved.
+- The current moderation flow is manual. LostLink does not yet send automatic email or SMS notifications, so the administrator must use the private contact details to coordinate between the two parties.
 
-## Troubleshooting
+## Important limitations
 
-- If the app says Supabase is not configured, check the exact variable names in `.env.local` and restart Vite.
-- If signup works but login does not immediately, check whether email confirmation is enabled in Supabase Auth and confirm the signup email.
-- If photo upload fails, verify the migration ran and that the selected image is JPEG, PNG or WebP and no larger than 5 MB.
-- If a new report does not appear in the finder, check its status in the Supabase `reports` table. Pending reports are intentionally hidden.
+- No public photo upload is enabled in the no-login forms yet.
+- CAPTCHA and automated abuse/rate limiting still need to be added before opening the site to a large public audience.
+- The 3D campus is an illustrative Galgotias-inspired model, not a surveyed digital twin.
+- Live features remain unavailable until the Supabase project is configured and all three SQL files above have been run.
+
+Never share the service-role key, database password, or private contact details.
