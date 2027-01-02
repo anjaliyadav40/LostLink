@@ -17,7 +17,8 @@
     "react-dom": "latest",
     "three": "latest",
     "typescript": "latest",
-    "vite": "latest"
+    "vite": "latest",
+    "@supabase/supabase-js": "^2.89.0"
   },
   "devDependencies": {}
 }
