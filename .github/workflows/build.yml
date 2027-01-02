@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: lostlink-build-${{ github.ref }}
@@ -29,4 +30,19 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build production bundle
-        run: npm run build
+        id: production-build
+        shell: bash
+        run: |
+          set +e
+          npm run build 2>&1 | tee build.log
+          result=${PIPESTATUS[0]}
+          exit "$result"
+
+      - name: Publish temporary build diagnostics
+        if: failure() && steps.production-build.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Temporary CI build diagnostics: ${GITHUB_SHA::7}" \
+            --body-file build.log
