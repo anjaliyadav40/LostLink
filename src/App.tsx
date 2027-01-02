@@ -113,6 +113,12 @@ function App() {
         <footer id="safety"><span>© 2027 LostLink · Built for the Galgotias University community</span><span>Keep personal details private <Heart size={13} /></span></footer>
       </main>
 
+      <nav className="mobile-nav" aria-label="Mobile navigation">
+        <a className="mobile-nav-link active" href="#discover"><Compass size={19} /><span>Home</span></a>
+        <a className="mobile-nav-link" href="#items"><Search size={19} /><span>Explore</span></a>
+        <button className="mobile-nav-link" onClick={() => setNotice("Saved items will be available after sign-in is connected.")}><Heart size={19} /><span>Saved</span></button>
+        <button className="mobile-nav-link" onClick={() => setNotice("Your reports will appear here after sign-in and database storage are connected.")}><Clock3 size={19} /><span>My reports</span></button>
+      </nav>
       {notice && <div className="toast"><CheckCircle2 size={17} />{notice}<button onClick={() => setNotice("")} aria-label="Dismiss"><X size={15} /></button></div>}
       {showReport && <div className="modal-backdrop" onClick={() => setShowReport(false)}><section className="report-modal" onClick={(event) => event.stopPropagation()}><div className="modal-head"><div><div className="eyebrow muted">REPORT AN ITEM</div><h2>Reporting is coming soon</h2><p>LostLink is not connected to its database yet.</p></div><button className="icon-button" onClick={() => setShowReport(false)} aria-label="Close"><X size={19} /></button></div><div className="upload-hint"><Camera size={18} /><span><b>Reports are not being accepted yet</b><small>Nothing entered here will be submitted or saved.</small></span></div><button className="primary-button submit-button" type="button" onClick={() => setShowReport(false)}>Close <ArrowRight size={16} /></button><p className="form-footnote"><ShieldCheck size={14} /> Never share private contact or identity details in a public listing.</p></section></div>}
     </div>
