@@ -272,3 +272,9 @@ header{
 .ll-dashboard-loading{display:flex;align-items:center;gap:10px;padding:25px 5px;color:#c0bdce;font-size:11px}
 .ll-dashboard-loading svg{color:var(--lime);animation:ll-spin .8s linear infinite}
 @media(max-width:760px){.ll-dashboard-row{align-items:flex-start}.ll-dashboard-row b{font-size:10px}}
+
+.ll-claim-button{justify-self:start;margin-top:4px;padding:8px 10px;border:1px solid rgba(216,255,49,.38);border-radius:4px;background:rgba(216,255,49,.08);color:var(--lime);font-size:9px;font-weight:800}
+.ll-claim-button:hover{background:rgba(216,255,49,.16)}
+.ll-claim-summary{display:grid;gap:5px;margin:0 0 14px;padding:12px;border:1px solid rgba(198,192,246,.2);background:rgba(255,255,255,.035)}
+.ll-claim-summary b{font:600 15px 'Space Grotesk';color:var(--lime)}
+.ll-claim-summary small{font-size:9px;color:#aaa8ba}
