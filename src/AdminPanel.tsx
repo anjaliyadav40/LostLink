@@ -11,7 +11,7 @@ export function AdminPanel({ onNotice }: { onNotice: (message: string) => void }
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState<string | null>(null);
 
-  async function refresh(nextFilter: Filter = filter) {
+  async function refresh() {
     setLoading(true);
     try {
       setReports(await listAdminReports("all"));
@@ -22,14 +22,14 @@ export function AdminPanel({ onNotice }: { onNotice: (message: string) => void }
     }
   }
 
-  useEffect(() => { void refresh(filter); }, [filter]);
+  useEffect(() => { void refresh(); }, [filter]);
 
   async function decide(report: ReportRow, status: "active" | "rejected") {
     setWorking(report.id);
     try {
       await reviewReport(report.id, status);
       onNotice(status === "active" ? "Report approved and published." : "Report rejected.");
-      await refresh(filter);
+      await refresh();
     } catch (error) {
       onNotice(error instanceof Error ? error.message : "Could not review report.");
     } finally {
