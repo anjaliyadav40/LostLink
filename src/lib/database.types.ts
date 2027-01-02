@@ -85,6 +85,10 @@ export interface Database {
         Args: { p_claim_id: string; p_decision: "approved" | "rejected" };
         Returns: ClaimRow;
       };
+      review_report: {
+        Args: { p_report_id: string; p_decision: "active" | "rejected" };
+        Returns: ReportRow;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
