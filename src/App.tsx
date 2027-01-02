@@ -7,7 +7,7 @@ function App(){
  },[]);
  const report=()=>setNotice("Reports are not connected yet. Nothing has been submitted or saved.");
  return <div className="ll-site">
-  <div id="sky" aria-hidden="true"/><div id="words" aria-hidden="true"><p className="w" data-on="-.1,.2"><span>LOST.</span><span>FOUND.</span></p><p className="w one" data-on=".27,.42"><span>LOOK</span></p><p className="w one" data-on=".49,.64"><span>AROUND</span></p><p className="w one" data-on=".68,.82"><span>YOUR</span><span>CAMPUS</span></p></div>
+  <svg className="ll-filter-defs" aria-hidden="true" focusable="false"><filter id="liquid-displace" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.018 0.035" numOctaves="2" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></svg><div id="sky" aria-hidden="true"/><div id="words" aria-hidden="true"><p className="w" data-on="-.1,.2"><span>LOST.</span><span>FOUND.</span></p><p className="w one" data-on=".27,.42"><span>LOOK</span></p><p className="w one" data-on=".49,.64"><span>AROUND</span></p><p className="w one" data-on=".68,.82"><span>YOUR</span><span>CAMPUS</span></p></div>
   <canvas id="c" aria-label="Illustrated three-dimensional campus world"/>
   <header><a className="ll-logo" href="#campus">lost<span>link.</span><small>GALgotias campus finder</small></a><nav id="nav"><a href="#campus">Campus</a><a href="#library">Library</a><a href="#garden">Garden</a><a href="#find">Find an item</a></nav><button className="ll-menu" id="burger" aria-label="Toggle menu" aria-expanded="false"><i/><i/></button><button className="ll-header-cta" onClick={report}>Report an item <Plus size={15}/></button></header>
   <main>
