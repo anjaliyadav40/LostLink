@@ -242,3 +242,57 @@ with check (
       and r.user_id <> auth.uid()
   )
 );
+
+-- Admin-only report moderation. This RPC updates status and notifies the report owner.
+create or replace function public.review_report(p_report_id uuid, p_decision text)
+returns public.reports
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_report public.reports;
+begin
+  if auth.uid() is null or not public.is_current_user_admin() then
+    raise exception 'Administrator access required';
+  end if;
+
+  if p_decision not in ('active', 'rejected') then
+    raise exception 'Decision must be active or rejected';
+  end if;
+
+  select * into v_report
+  from public.reports
+  where id = p_report_id
+  for update;
+
+  if not found then
+    raise exception 'Report not found';
+  end if;
+
+  if v_report.status <> 'pending' then
+    raise exception 'Only pending reports can be reviewed';
+  end if;
+
+  update public.reports
+  set status = p_decision::public.report_status
+  where id = p_report_id
+  returning * into v_report;
+
+  insert into public.notifications (user_id, report_id, title, body)
+  values (
+    v_report.user_id,
+    v_report.id,
+    case when p_decision = 'active' then 'Your report is published' else 'Your report was not approved' end,
+    case when p_decision = 'active'
+      then 'Your LostLink report has been reviewed and is now visible in the campus finder.'
+      else 'Your LostLink report was reviewed and was not approved for publication.'
+    end
+  );
+
+  return v_report;
+end;
+$$;
+
+revoke all on function public.review_report(uuid, text) from public;
+grant execute on function public.review_report(uuid, text) to authenticated;
