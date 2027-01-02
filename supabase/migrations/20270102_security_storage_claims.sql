@@ -296,3 +296,26 @@ $$;
 
 revoke all on function public.review_report(uuid, text) from public;
 grant execute on function public.review_report(uuid, text) to authenticated;
+
+-- Prevent report owners from bypassing moderation by directly setting a
+-- pending report to active/rejected. Admin RPCs are allowed through.
+create or replace function public.protect_report_moderation_status()
+returns trigger
+language plpgsql
+set search_path = public
+as $$
+begin
+  if new.status is distinct from old.status
+     and new.status in ('active', 'rejected')
+     and auth.uid() is not null
+     and not public.is_current_user_admin() then
+    raise exception 'Only administrators can publish or reject reports';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists protect_report_moderation_status on public.reports;
+create trigger protect_report_moderation_status
+before update on public.reports
+for each row execute function public.protect_report_moderation_status();
