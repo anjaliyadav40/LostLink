@@ -60,6 +60,8 @@ Open the local URL printed by Vite. Use a real test account to verify signup, lo
 - Only active found-item reports can receive ownership claims.
 - Claims are private to the claimant and report owner.
 - The owner reviews claims through the secure `review_claim` database function.
+- Administrators get an Admin panel link after login. They can review pending reports, approve and publish them, or reject them through the secure `review_report` database function.
+- Only the administrator account assigned in Step 4 can access moderation. The browser UI check is for navigation only; database functions and Row Level Security enforce authorization.
 - Item photos are stored in a private bucket. Signed URLs are used for permitted reads.
 - Never share the service-role key, database password, or a user's private claim details.
 
