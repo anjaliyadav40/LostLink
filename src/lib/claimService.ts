@@ -57,3 +57,12 @@ export async function withdrawClaim(claimId: string) {
   if (error) throw error;
   return data;
 }
+
+export async function reviewClaim(claimId: string, decision: "approved" | "rejected"): Promise<ClaimRow> {
+  const { data, error } = await requireSupabase().rpc("review_claim", {
+    p_claim_id: claimId,
+    p_decision: decision,
+  });
+  if (error) throw error;
+  return data;
+}
