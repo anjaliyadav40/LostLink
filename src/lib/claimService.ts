@@ -1,0 +1,59 @@
+import { requireSupabase } from "./supabase";
+import type { ClaimRow } from "./database.types";
+
+export type CreateClaimInput = {
+  reportId: string;
+  claimantId: string;
+  message: string;
+  proofNote?: string;
+};
+
+export async function createClaim(input: CreateClaimInput): Promise<ClaimRow> {
+  const { data, error } = await requireSupabase()
+    .from("claims")
+    .insert({
+      report_id: input.reportId,
+      claimant_id: input.claimantId,
+      message: input.message.trim(),
+      proof_note: input.proofNote?.trim() || null,
+      status: "pending",
+    })
+    .select("*")
+    .single();
+
+  if (error) throw error;
+  return data;
+}
+
+export async function listMyClaims(userId: string): Promise<ClaimRow[]> {
+  const { data, error } = await requireSupabase()
+    .from("claims")
+    .select("*")
+    .eq("claimant_id", userId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function listClaimsForMyReports(reportIds: string[]): Promise<ClaimRow[]> {
+  if (reportIds.length === 0) return [];
+  const { data, error } = await requireSupabase()
+    .from("claims")
+    .select("*")
+    .in("report_id", reportIds)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
+}
+
+export async function withdrawClaim(claimId: string) {
+  const { data, error } = await requireSupabase()
+    .from("claims")
+    .update({ status: "withdrawn" })
+    .eq("id", claimId)
+    .eq("status", "pending")
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data;
+}
