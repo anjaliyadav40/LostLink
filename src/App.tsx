@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import CampusWorld from "./CampusWorld";
 import {
   ArrowDownRight, ArrowRight, Bell, BookOpen, Camera, CheckCircle2,
   ChevronDown, Clock3, Compass, Heart, MapPin, Plus, Search,
@@ -82,12 +83,7 @@ function App() {
             </div>
             <div className="hero-proof"><span>For the <b>Galgotias University community</b></span><span className="proof-separator">·</span><span>Privacy comes first</span></div>
           </div>
-          <div className="hero-art" aria-label="Decorative LostLink illustration">
-            <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
-            <div className="art-sun"><Compass size={38} strokeWidth={1.2} /></div>
-            <div className="art-pin pin-one"><MapPin size={17} /></div><div className="art-pin pin-two"><Heart size={15} /></div>
-            <div className="art-caption">ONE CAMPUS. <b>CONNECTED.</b></div>
-          </div>
+          <CampusWorld />
           <div className="hero-index">01 <span /> 01</div>
         </section>
 
