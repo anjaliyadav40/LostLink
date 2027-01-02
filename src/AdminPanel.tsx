@@ -17,7 +17,7 @@ export function AdminPanel({onNotice}:{onNotice:(message:string)=>void}){
   try{
    const [r,c]=await Promise.all([listAdminReports("all"),listAdminClaims()]);
    setReports(r);setClaims(c);
-   const claimReportIds=[...new Set(c.filter(x=>x.status==="pending").map(x=>x.report_id))];
+   const claimReportIds=[...new Set([...r.filter(x=>x.status==="pending").map(x=>x.id),...c.filter(x=>x.status==="pending").map(x=>x.report_id)])];
    const pairs=await Promise.all([
     ...claimReportIds.map(async id=>[id,await getReportContact(id)] as const),
     ...c.filter(x=>x.status==="pending").map(async x=>[x.id,await getClaimContact(x.id)] as const)
