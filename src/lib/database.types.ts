@@ -80,7 +80,12 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      review_claim: {
+        Args: { p_claim_id: string; p_decision: "approved" | "rejected" };
+        Returns: ClaimRow;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
