@@ -145,3 +145,80 @@ header{
 @media(prefers-reduced-motion:reduce){
   .ll-cta::after,.ll-header-cta::after{animation:none;display:none}
 }
+
+/* Magnetic cursor response and tactile button mechanics. */
+.ll-cta,.ll-header-cta,.ll-login,.zone-pills button,.ll-dock a,.ll-dock button{
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s ease,filter .2s ease,background .25s ease;
+  transform:translate3d(var(--mx,0px),var(--my,0px),0);
+  transform-origin:center;
+  will-change:transform;
+}
+.ll-cta:hover,.ll-header-cta:hover{
+  transform:translate3d(var(--mx,0px),calc(var(--my,0px) - 2px),0);
+  filter:brightness(1.06);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -2px 0 rgba(65,83,0,.3),0 10px 26px rgba(216,255,49,.2);
+}
+.ll-cta:active,.ll-header-cta:active,.ll-login:active,.zone-pills button:active,.ll-dock a:active,.ll-dock button:active{
+  transform:translate3d(var(--mx,0px),var(--my,0px),0) scale(.965,.91);
+  box-shadow:inset 0 3px 7px rgba(0,0,0,.24),0 1px 3px rgba(0,0,0,.2);
+  transition-duration:.07s;
+}
+.ll-cta svg,.ll-header-cta svg,.ll-login svg,.ll-dock svg{
+  transition:transform .22s cubic-bezier(.2,.8,.2,1);
+}
+.ll-cta:hover svg,.ll-header-cta:hover svg,.ll-login:hover svg,.ll-dock a:hover svg,.ll-dock button:hover svg{
+  transform:translateX(3px);
+}
+.ll-login{
+  display:inline-flex;align-items:center;gap:7px;padding:10px 13px;
+  color:var(--lilac);font-size:11px;font-weight:700;
+  border:1px solid rgba(198,192,246,.26);border-radius:7px;
+  background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 5px 18px rgba(0,0,0,.16);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+.ll-login:hover{border-color:rgba(216,255,49,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 22px rgba(198,192,246,.14)}
+.zone-pills button.chosen{animation:ll-pill-glide .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes ll-pill-glide{
+  from{opacity:.65;filter:blur(1px);transform:translate3d(var(--mx,0px),var(--my,0px),0) translateX(-7px) scale(.96)}
+  to{opacity:1;filter:blur(0);transform:translate3d(var(--mx,0px),var(--my,0px),0) translateX(0) scale(1)}
+}
+.pill-status{display:inline-flex;vertical-align:middle;margin-left:6px;align-items:center}
+.pill-status svg{color:#087b52;stroke-width:3;animation:ll-check-pop .24s ease-out}
+.pill-status svg.lucide-loader-circle{color:var(--ink);animation:ll-spin .7s linear infinite}
+@keyframes ll-spin{to{transform:rotate(360deg)}}
+@keyframes ll-check-pop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+
+/* Floating frosted-glass quick dock. */
+.ll-dock{
+  position:fixed;z-index:12;left:50%;bottom:18px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:5px;padding:7px;
+  border:1px solid rgba(198,192,246,.28);border-radius:13px;
+  background:linear-gradient(145deg,rgba(73,72,91,.58),rgba(30,31,42,.68));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(0,0,0,.28),0 10px 34px rgba(0,0,0,.28),0 0 26px rgba(198,192,246,.09);
+  backdrop-filter:blur(22px) saturate(145%);-webkit-backdrop-filter:blur(22px) saturate(145%);
+}
+.ll-dock a,.ll-dock button{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:36px;
+  padding:0 13px;border:1px solid transparent;border-radius:8px;
+  background:rgba(255,255,255,.035);color:var(--lilac);font-size:10px;font-weight:700;
+}
+.ll-dock a:hover,.ll-dock button:hover{
+  color:var(--lime);border-color:rgba(216,255,49,.28);
+  background:rgba(216,255,49,.08);box-shadow:0 0 18px rgba(216,255,49,.1);
+}
+.ll-dock button{font:inherit;cursor:pointer}
+@media(max-width:760px){
+  header{gap:8px}
+  .ll-login{margin-left:auto;padding:9px 10px;font-size:10px}
+  .ll-dock{bottom:12px;gap:3px;padding:5px;border-radius:11px}
+  .ll-dock a,.ll-dock button{min-height:34px;padding:0 10px;font-size:9px}
+  .ll-dock svg{width:13px;height:13px}
+  .ll-toast{bottom:65px}
+  .scroll-meter{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .ll-cta,.ll-header-cta,.ll-login,.zone-pills button,.ll-dock a,.ll-dock button{transition:none;transform:none}
+  .zone-pills button.chosen{animation:none}
+  .pill-status svg{animation:none}
+}
