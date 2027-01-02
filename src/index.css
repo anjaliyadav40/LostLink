@@ -66,3 +66,49 @@ header{
  border-color:rgba(198,192,246,.32);
  box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 rgba(0,0,0,.3),0 10px 35px #0007;
 }
+
+
+/* Animated conic border beam: hero action + navigation rail. */
+@keyframes ll-border-beam{to{transform:rotate(360deg)}}
+.ll-copy .ll-cta{
+ position:relative;
+ isolation:isolate;
+ border:1px solid rgba(232,255,160,.38);
+ border-radius:5px;
+}
+.ll-copy .ll-cta::before,
+#nav::before{
+ content:"";
+ position:absolute;
+ inset:-1px;
+ padding:1px;
+ border-radius:inherit;
+ background:conic-gradient(from 0deg,transparent 0 68%,rgba(216,255,49,.12) 75%,#d8ff31 83%,#f4ffd0 87%,rgba(198,192,246,.65) 91%,transparent 100%);
+ pointer-events:none;
+ z-index:2;
+ animation:ll-border-beam 4.8s linear infinite;
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+ -webkit-mask-composite:xor;
+ mask-composite:exclude;
+}
+#nav{
+ position:relative;
+ isolation:isolate;
+ display:flex;
+ align-items:center;
+ gap:25px;
+ padding:7px 15px;
+ border:1px solid rgba(198,192,246,.14);
+ border-radius:7px;
+ background:linear-gradient(180deg,rgba(53,53,68,.72),rgba(31,32,42,.62));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(0,0,0,.24),0 6px 22px rgba(0,0,0,.12);
+}
+#nav::before{border-radius:7px}
+#nav a{position:relative;z-index:1}
+@media(max-width:760px){
+ #nav{align-items:stretch;padding:12px 17px;border-radius:7px}
+ #nav::before{border-radius:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .ll-copy .ll-cta::before,#nav::before{animation:none}
+}
