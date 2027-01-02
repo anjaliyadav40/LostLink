@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check, LoaderCircle, ShieldCheck, X } from "lucide-react";
 import { listAdminReports, reviewReport } from "./lib/adminService";
-import type { ReportRow, ReportStatus } from "./lib/database.types";
+import type { ReportRow } from "./lib/database.types";
 
 type Filter = "pending" | "active" | "resolved" | "rejected" | "all";
 
@@ -14,7 +14,7 @@ export function AdminPanel({ onNotice }: { onNotice: (message: string) => void }
   async function refresh(nextFilter: Filter = filter) {
     setLoading(true);
     try {
-      setReports(await listAdminReports(nextFilter));
+      setReports(await listAdminReports("all"));
     } catch (error) {
       onNotice(error instanceof Error ? error.message : "Could not load admin reports.");
     } finally {
@@ -37,6 +37,8 @@ export function AdminPanel({ onNotice }: { onNotice: (message: string) => void }
     }
   }
 
+  const visibleReports = useMemo(() => filter === "all" ? reports : reports.filter((report) => report.status === filter), [reports, filter]);
+
   const counts = useMemo(() => ({
     pending: reports.filter((r) => r.status === "pending").length,
     active: reports.filter((r) => r.status === "active").length,
@@ -54,7 +56,7 @@ export function AdminPanel({ onNotice }: { onNotice: (message: string) => void }
     </div>
     <div className="ll-admin-filters">{(["pending","active","resolved","rejected","all"] as Filter[]).map((value) => <button key={value} className={filter===value?"active":""} onClick={()=>setFilter(value)}>{value}</button>)}</div>
     {loading ? <div className="ll-dashboard-loading"><LoaderCircle size={20}/> Loading reports…</div> :
-      reports.length ? <div className="ll-admin-list">{reports.map((report) => <article className="ll-admin-card" key={report.id}>
+      visibleReports.length ? <div className="ll-admin-list">{visibleReports.map((report) => <article className="ll-admin-card" key={report.id}>
         <div className="ll-admin-card-top"><span>{report.kind.toUpperCase()} · {report.category}</span><em className={"ll-status "+report.status}>{report.status}</em></div>
         <h3>{report.title}</h3>
         <p>{report.description}</p>
