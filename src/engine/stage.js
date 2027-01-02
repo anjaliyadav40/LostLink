@@ -7,7 +7,7 @@ export function line(rows) {
   const slope=rows.map((_,i)=>Array.from({length:m},(_,j)=>{if(!i||i===n-1)return 0;const a=(rows[i][j+1]-rows[i-1][j+1])/(rows[i][0]-rows[i-1][0]),b=(rows[i+1][j+1]-rows[i][j+1])/(rows[i+1][0]-rows[i][0]);return a*b<=0?0:2*a*b/(a+b)}));
   return x=>{x=clamp(x,rows[0][0],rows[n-1][0]);let i=0;while(i<n-2&&x>rows[i+1][0])i++;const h=rows[i+1][0]-rows[i][0],t=(x-rows[i][0])/h,a=2*t**3-3*t*t+1,b=t**3-2*t*t+t,e=t**3-t*t;return slope[0].map((_,j)=>a*rows[i][j+1]+b*h*slope[i][j]+(1-a)*rows[i+1][j+1]+e*h*slope[i+1][j])};
 };
-export function stage({wide,tall,sky,stops,draw,wipe=.05}) {
+export function stage({wide,tall,sky,stops,draw,wipe=.14}) {
   const phone=matchMedia("(pointer: coarse)").matches,calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
   const light=studio($("#c"),phone),{scene,cam}=light,W=line(wide),T=line(tall),root=document.documentElement.style,v3=new THREE.Vector3();
   let vw=1,vh=1,dpr=1,p=0,t=0,mx=0,my=0,px=0,py=0;
