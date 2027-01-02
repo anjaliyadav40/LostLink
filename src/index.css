@@ -112,3 +112,36 @@ header{
 @media(prefers-reduced-motion:reduce){
  .ll-copy .ll-cta::before,#nav::before{animation:none}
 }
+
+/* Glass shimmer sweep for primary actions and finder card action. */
+@keyframes ll-glass-sweep{
+  0%,18%{transform:translateX(-155%) skewX(-22deg);opacity:0}
+  26%{opacity:.72}
+  48%{transform:translateX(155%) skewX(-22deg);opacity:0}
+  100%{transform:translateX(155%) skewX(-22deg);opacity:0}
+}
+.ll-cta,.ll-header-cta{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.ll-cta::after,.ll-header-cta::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  top:-35%;
+  bottom:-35%;
+  left:-38%;
+  width:27%;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.16) 22%,rgba(255,255,255,.72) 48%,rgba(255,255,255,.2) 76%,transparent);
+  filter:blur(.35px);
+  transform:translateX(-155%) skewX(-22deg);
+  animation:ll-glass-sweep 4.2s ease-in-out infinite;
+}
+.ll-cta>* ,.ll-header-cta>*{position:relative;z-index:1}
+.finder .ll-cta::after{animation-delay:1.1s}
+.ll-header-cta::after{animation-delay:.55s}
+@media(prefers-reduced-motion:reduce){
+  .ll-cta::after,.ll-header-cta::after{animation:none;display:none}
+}
