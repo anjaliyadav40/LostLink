@@ -3,23 +3,23 @@ export type ReportStatus = "pending" | "active" | "resolved" | "rejected";
 export type ClaimStatus = "pending" | "approved" | "rejected" | "withdrawn";
 export type ProfileRole = "user" | "admin";
 
-export interface ProfileRow {
+export type ProfileRow = {
   id: string; full_name: string; avatar_url: string | null; role: ProfileRole; created_at: string; updated_at: string;
 }
-export interface ReportRow {
+export type ReportRow = {
   id: string; user_id: string | null; kind: ReportKind; title: string; description: string; category: string;
   campus_zone: string; specific_location: string | null; event_date: string; image_path: string | null;
   status: ReportStatus; resolved_at: string | null; created_at: string; updated_at: string;
 }
-export interface ClaimRow {
+export type ClaimRow = {
   id: string; report_id: string; claimant_id: string | null; message: string; proof_note: string | null;
   status: ClaimStatus; created_at: string; updated_at: string;
 }
-export interface NotificationRow {
+export type NotificationRow = {
   id: string; user_id: string; report_id: string | null; claim_id: string | null; title: string; body: string;
   read_at: string | null; created_at: string;
 }
-export interface ContactRow { email: string | null; phone: string | null; }
+export type ContactRow = { email: string | null; phone: string | null; }
 
 export interface Database {
   public: {
