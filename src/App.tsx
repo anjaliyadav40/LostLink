@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowDown, ArrowUpRight, MapPin, Search, ShieldCheck, Plus, X, Check, LoaderCircle, LogIn, House, LogOut } from "lucide-react";
 import { useAuth } from "./auth/AuthProvider";
-import { isSupabaseConfigured } from "./lib/supabase";
 import { createReport, listReports } from "./lib/reportService";
 import type { ReportKind, ReportRow } from "./lib/database.types";
 
